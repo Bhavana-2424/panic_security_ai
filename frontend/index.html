@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panic AI - Multi-Routing Modular UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0" />
+    <style>
+        :root {
+            --bg-base: #0B0E14;
+            --bg-panel: #151923;
+            --bg-glass: rgba(21, 25, 35, 0.7);
+            --text-main: #FFFFFF;
+            --text-muted: #94A3B8;
+            --accent: #3B82F6;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --success: #10B981;
+            --border: rgba(255, 255, 255, 0.08);
+            --card-shadow: 0 8px 32px 0 rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg-base); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        h1, h2, h3 { font-weight: 600; letter-spacing: -0.5px; }
+        .gradient-text { background: linear-gradient(135deg, #60A5FA, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .sidebar { width: 280px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 24px; z-index: 10; }
+        .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; font-size: 1.4rem; font-weight: 700; text-decoration: none; color: white;}
+        .logo span.material-symbols-rounded { color: var(--accent); font-size: 32px; filter: drop-shadow(0 0 8px var(--accent)); }
+        
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: var(--text-muted); text-decoration: none; border-radius: 12px; transition: 0.3s; margin-bottom: 8px; font-weight: 500; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .nav-item.active { background: rgba(59, 130, 246, 0.15); color: var(--accent); border-left: 4px solid var(--accent); }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; height: 100vh; background: radial-gradient(circle at top right, rgba(59,130,246,0.08) 0%, transparent 40%), radial-gradient(circle at bottom left, rgba(239,68,68,0.05) 0%, transparent 40%); overflow-y: auto; }
+        
+        .route-page { display: none; padding: 24px 48px; animation: fade-in 0.4s ease forwards; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .header { padding: 32px 0 16px; }
+        .header h1 { font-size: 2.2rem; margin-bottom: 8px; }
+        .header p { color: var(--text-muted); }
+
+        .glass-card { background: var(--bg-glass); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 20px; padding: 24px; box-shadow: var(--card-shadow); transition: 0.3s; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 24px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 24px; }
+
+        .btn { padding: 10px 20px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem; text-decoration: none;}
+        .btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 16px rgba(59,130,246,0.4); }
+        .btn-primary:active { transform: scale(0.96); }
+        .btn-outline { background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--border); }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+        .btn-danger { background: var(--danger); color: white; display:flex;}
+
+        .textarea-box { width: 100%; height: 160px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 16px; color: white; font-size: 1rem; resize: none; margin-bottom: 16px; outline: none; transition: 0.3s; }
+        .textarea-box:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
+        
+        .toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+        .icon-btn.recording { background: rgba(239, 68, 68, 0.2); color: var(--danger); border-color: var(--danger); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+        .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+        
+        .meter-container { display: flex; flex-direction: column; align-items: center; position: relative; height: 160px; justify-content: flex-end; }
+        .meter-circle { width: 220px; height: 110px; border-top-left-radius: 110px; border-top-right-radius: 110px; border: 14px solid var(--border); border-bottom: 0; position: relative; overflow: hidden; }
+        .meter-fill { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-top-left-radius: 110px; border-top-right-radius: 110px; border: 14px solid var(--success); border-bottom: 0; transform-origin: bottom center; transform: rotate(0deg); transition: 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .meter-value { font-size: 2.5rem; font-weight: 700; position: absolute; bottom: 0px; text-shadow: 0 0 16px rgba(0,0,0,0.5); }
+
+        .history-card { background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;}
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="#/analyzer" class="logo"><span class="material-symbols-rounded">security</span> Panic AI</a>
+        <nav id="nav-menu">
+            <a href="#/analyzer" class="nav-item" data-route="/analyzer"><span class="material-symbols-rounded">policy</span> AI Analyzer Engine</a>
+            <a href="#/dashboard" class="nav-item" data-route="/dashboard"><span class="material-symbols-rounded">dashboard</span> Status Dashboard</a>
+            <a href="#/history" class="nav-item" data-route="/history"><span class="material-symbols-rounded">history</span> History Log</a>
+            <a href="#/community" class="nav-item" data-route="/community"><span class="material-symbols-rounded">group</span> Community Watch</a>
+            <a href="#/extension" class="nav-item" data-route="/extension"><span class="material-symbols-rounded">extension</span> Extension Sync</a>
+        </nav>
+    </aside>
+
+    <main class="main-content" id="main-view">
+        
+        <!-- ANALYZER -->
+        <div id="page-analyzer" class="route-page">
+            <div class="header">
+                <h1>Deep <span class="gradient-text">Analyzer API Endpoint</span></h1>
+                <p>Paste text, speak, or upload to hit the /analyze FastApi endpoint.</p>
+            </div>
+            <div class="grid-2">
+                <div class="glass-card" style="display:flex; flex-direction:column;">
+                    <div class="toolbar">
+                        <button class="icon-btn" id="voice-btn" title="Voice Input" onclick="toggleVoice()"><span class="material-symbols-rounded">mic</span></button>
+                        <span style="display:flex; align-items:center; gap:8px; font-size:0.85rem; color:var(--text-muted); margin-left:auto;">
+                            <span class="material-symbols-rounded" style="font-size:16px;">language</span> Auto-detect English
+                        </span>
+                    </div>
+                    <div id="link-warning"></div>
+                    <textarea id="analyze-input" class="textarea-box" placeholder="Input suspicious payload here..." oninput="scanLinks()"></textarea>
+                    <button class="btn btn-primary" style="width:100%" onclick="fetchAnalysis()">
+                        <span class="material-symbols-rounded">memory</span> Analyze via API Endpoint
+                    </button>
+                </div>
+                <div class="glass-card" id="results-panel" style="min-height:350px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+                    <span class="material-symbols-rounded" style="font-size:64px; color:var(--text-muted); opacity:0.3;">data_object</span>
+                    <p style="color:var(--text-muted); margin-top:16px;">Awaiting JSON payload from Backend.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="page-dashboard" class="route-page">
+            <div class="header"><h1>Status <span class="gradient-text">Dashboard</span></h1><p>Real-time system telemetry and panic levels.</p></div>
+            <div class="grid-3">
+                <div class="glass-card" style="grid-column: span 2; display:flex; gap:24px; justify-content:space-around; align-items:center; flex-wrap:wrap;" id="dashboard-stats">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="glass-card" style="display:flex; flex-direction:column; align-items:center;">
+                    <h3 style="margin-bottom:12px;">Local Panic Score</h3>
+                    <div class="meter-container">
+                        <div class="meter-circle"><div class="meter-fill" id="dashboard-needle" style="transform: rotate(20deg);"></div></div>
+                        <div class="meter-value" id="dashboard-panic-val">20</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div id="page-history" class="route-page">
+            <div class="header"><h1>Scan <span class="gradient-text">History Log</span></h1><p>Past backend API payloads stored natively.</p></div>
+            <div class="glass-card" id="history-list" style="min-height:200px;"></div>
+        </div>
+
+        <!-- COMMUNITY -->
+        <div id="page-community" class="route-page">
+            <div class="header"><h1>Community <span class="gradient-text">Watch</span></h1><p>User-reported alerts propagating across the network.</p></div>
+            <div class="glass-card" id="reports-list"></div>
+        </div>
+
+        <!-- EXTENSION -->
+        <div id="page-extension" class="route-page">
+            <div class="header"><h1>Extension <span class="gradient-text">Connection API</span></h1><p>Manage browser hooks.</p></div>
+            <div class="glass-card" style="max-width:500px; text-align:center; padding:40px;">
+                <span class="material-symbols-rounded" style="font-size:64px; color:var(--success); margin-bottom:16px;">cloud_done</span>
+                <h2 style="color:var(--success);">Connected securely</h2>
+                <p style="color:var(--text-muted); margin-top:16px;">The Background service worker is monitoring active sessions successfully via port 8000.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ROUTER ENGINE
+        function route(path) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if(el.getAttribute('data-route') === path) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+            document.querySelectorAll('.route-page').forEach(el => el.style.display = 'none');
+            
+            const targetId = 'page-' + path.replace('/', '');
+            const targetEl = document.getElementById(targetId);
+            if(targetEl) targetEl.style.display = 'block';
+
+            if(path === '/dashboard') updateDashboard();
+            if(path === '/history') loadHistory();
+            if(path === '/community') loadCommunity();
+        }
+
+        window.addEventListener('hashchange', () => {
+            const h = window.location.hash.replace('#', '') || '/analyzer';
+            route(h);
+        });
+
+        window.onload = () => {
+            initSpeech(); // initialize once
+            const h = window.location.hash.replace('#', '') || '/analyzer';
+            route(h);
+        }
+
+        // STORAGE LOGIC
+        function getHistory() { return JSON.parse(localStorage.getItem('panic_history') || '[]'); }
+        function saveHistory(item) { 
+            const hist = getHistory(); 
+            hist.unshift(item); 
+            localStorage.setItem('panic_history', JSON.stringify(hist)); 
+        }
+        function getReports() { return JSON.parse(localStorage.getItem('panic_reports') || '[]'); }
+        function saveReport(text) {
+            const refs = getReports(); 
+            refs.unshift({text, id: Math.floor(Math.random()*90000)+10000, time: new Date().toLocaleTimeString()});
+            localStorage.setItem('panic_reports', JSON.stringify(refs));
+        }
+
+        function updateDashboard() {
+            const hist = getHistory();
+            const total = hist.length;
+            const unsafe = hist.filter(h => h.isFake).length;
+            const pct = total === 0 ? 0 : Math.round((unsafe/total)*100);
+            
+            document.getElementById('dashboard-stats').innerHTML = 
+                '<div style="text-align:center;"><span class="material-symbols-rounded" style="font-size:40px; color:var(--accent);">radar</span><h2>' + total + '</h2><p style="color:var(--text-muted);">Total Scans</p></div>' +
+                '<div style="text-align:center;"><span class="material-symbols-rounded" style="font-size:40px; color:var(--danger);">gpp_bad</span><h2>' + unsafe + '</h2><p style="color:var(--text-muted);">Threats Found</p></div>' +
+                '<div style="text-align:center;"><span class="material-symbols-rounded" style="font-size:40px; color:var(--success);">gpp_good</span><h2>' + (total - unsafe) + '</h2><p style="color:var(--text-muted);">Safe Evaluated</p></div>' +
+                '<div style="text-align:center;"><span class="material-symbols-rounded" style="font-size:40px; color:var(--warning);">trending_up</span><h2>' + pct + '%</h2><p style="color:var(--text-muted);">Risk Incidence</p></div>';
+
+            let score = 20;
+            if (hist.length > 0) {
+                const recentFakes = hist.slice(0, 5).filter(h => h.isFake).length;
+                score = Math.min(99, 20 + (recentFakes * 15));
+            }
+            const needle = document.getElementById('dashboard-needle');
+            const val = document.getElementById('dashboard-panic-val');
+            
+            setTimeout(() => {
+                needle.style.transform = 'rotate(' + (score * 1.8) + 'deg)';
+                val.innerText = score;
+                if(score > 60) { needle.style.borderColor = "var(--danger)"; val.style.color = "var(--danger)"; }
+                else if(score > 30) { needle.style.borderColor = "var(--warning)"; val.style.color = "var(--warning)"; }
+                else { needle.style.borderColor = "var(--success)"; val.style.color = "var(--success)"; }
+            }, 100);
+        }
+
+        function loadHistory() {
+            const hist = getHistory();
+            const box = document.getElementById('history-list');
+            if(hist.length === 0) { box.innerHTML = '<p style="color:var(--text-muted); text-align:center;">No analysis history found.</p>'; return; }
+            let s = '';
+            hist.forEach(h => {
+                let color = h.isFake ? "var(--danger)" : "var(--success)";
+                s += '<div class="history-card"><div style="flex:1; padding-right:16px;">' +
+                     '<div style="display:flex; justify-content:space-between; margin-bottom:8px;">' +
+                     '<strong style="color:' + color + '">' + h.category + ' (Risk: ' + h.riskLevel + ')</strong>' +
+                     '<span style="color:var(--text-muted); font-size:0.8rem;">' + h.time + '</span></div>' +
+                     '<p style="color:var(--text-muted); font-size:0.9rem;">"' + h.text + '"</p></div></div>';
+            });
+            box.innerHTML = s;
+        }
+
+        function loadCommunity() {
+            const reps = getReports();
+            const box = document.getElementById('reports-list');
+            if(reps.length === 0) { box.innerHTML = '<p style="color:var(--text-muted); text-align:center;">No recent community alerts.</p>'; return; }
+            let s = '';
+            reps.forEach(r => {
+                s += '<div style="background: rgba(239, 68, 68, 0.05); padding: 20px; border-radius: 12px; margin-bottom: 16px; border-left: 4px solid var(--danger);">' +
+                     '<div style="display: flex; justify-content: space-between; margin-bottom: 8px;">' +
+                     '<strong style="color: white; display:flex; align-items:center; gap:8px;"><span class="material-symbols-rounded" style="color:var(--danger)">flag</span> Crowdsourced Report #' + r.id + '</strong>' +
+                     '<span style="color: var(--text-muted); font-size: 0.85rem;">' + r.time + '</span></div>' +
+                     '<p style="color: var(--text-muted); font-size: 0.95rem;">"' + r.text + '"</p></div>';
+            });
+            box.innerHTML = s;
+        }
+
+        // TOOL FEATURES
+        let recognition = null;
+        function initSpeech() {
+            if(window.SpeechRecognition || window.webkitSpeechRecognition) {
+                const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRec();
+                recognition.continuous = false;
+                recognition.onresult = (e) => {
+                    document.getElementById('analyze-input').value += e.results[0][0].transcript;
+                    scanLinks();
+                };
+                recognition.onend = () => document.getElementById('voice-btn').classList.remove('recording');
+            }
+        }
+
+        function toggleVoice() {
+            if(!recognition) return alert("Voice input not supported in this browser.");
+            const btn = document.getElementById('voice-btn');
+            if(btn.classList.contains('recording')) {
+                recognition.stop();
+                btn.classList.remove('recording');
+            } else {
+                recognition.start();
+                btn.classList.add('recording');
+            }
+        }
+
+        function scanLinks() {
+            const val = document.getElementById('analyze-input').value;
+            const urlRegex = /(https?:\\/\\/[^\\s]+)/g;
+            const found = val.match(urlRegex);
+            const w = document.getElementById('link-warning');
+            if (found) {
+                w.innerHTML = '<div style="color:var(--warning); background:rgba(245, 158, 11, 0.1); padding:8px 12px; border-radius:8px; display:flex; align-items:center; gap:8px; margin-bottom:12px; font-size:0.9rem;"><span class="material-symbols-rounded">link</span> Scanned <b>' + found.length + '</b> URL(s).</div>';
+            } else w.innerHTML = '';
+        }
+
+        window.submitReport = function(btn) {
+            const txt = document.getElementById('analyze-input').value;
+            saveReport(txt);
+            btn.innerHTML = '<span class="material-symbols-rounded">done</span> Reported to Community Watch';
+            btn.classList.replace('btn-danger', 'btn-outline');
+            btn.style.color = "var(--success)";
+            btn.disabled = true;
+        }
+
+        async function fetchAnalysis() {
+            const text = document.getElementById('analyze-input').value.trim();
+            const panel = document.getElementById('results-panel');
+            if(!text) return alert("Please input payload text.");
+            
+            panel.innerHTML = '<span class="material-symbols-rounded" style="animation:pulse 1s linear infinite; font-size:48px; color:var(--accent);">autorenew</span>';
+            
+            try {
+                const res = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text})
+                });
+                const data = await res.json();
+                
+                // History
+                saveHistory({text, isFake: data.isFake, confidence: data.confidence, category: data.category, riskLevel: data.riskLevel, explanation: data.explanation, time: new Date().toLocaleTimeString()});
+                
+                let color = data.isFake ? "var(--danger)" : "var(--success)";
+                if (data.category.includes("Finance")) color = "var(--warning)";
+
+                let html = '<div style="width:100%; text-align:left;">' +
+                    '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 24px;">' +
+                        '<h2 style="color:' + color + '; flex:1; margin:0;">' + data.category + '</h2>' +
+                        '<span class="badge" style="background:' + color + '33; border: 1px solid ' + color + '; color:' + color + ';">Risk: ' + data.riskLevel + '</span>' +
+                    '</div>' +
+                    '<p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:4px;">Confidence Level: ' + data.confidence + '%</p>' +
+                    '<div class="progress-bar-bg"><div class="progress-bar-fill" style="width:' + data.confidence + '%; background:' + color + ';"></div></div>' +
+                    '<div style="background:rgba(255,255,255,0.05); padding:16px; border-radius:12px; margin-top:24px; border-left: 4px solid ' + color + ';">' +
+                        '<strong style="color:white; display:flex; align-items:center; gap:8px;"><span class="material-symbols-rounded">psychology</span> Explanation</strong>' +
+                        '<p style="color:var(--text-muted); font-size:0.95rem; margin-top:8px;">' + data.explanation + '</p>' +
+                    '</div>' +
+                    '<div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">' +
+                        '<span class="badge" style="background:var(--bg-glass); border:1px solid var(--border); color:white; font-size:0.9rem; padding:8px 16px;">Action: ' + data.suggestedAction + '</span>' +
+                        '<a href="https://www.google.com/search?q=' + encodeURIComponent('Fact check: ' + text.substring(0,60)) + '" target="_blank" class="btn btn-outline" style="flex:1;">' +
+                            '<span class="material-symbols-rounded" style="color:#34A853;">travel_explore</span> Verify with Google' +
+                        '</a>';
+                
+                if(data.isFake) html += '<button class="btn btn-danger" onclick="submitReport(this)"><span class="material-symbols-rounded">flag</span> Report False Info</button>';
+                
+                html += '</div></div>';
+                panel.innerHTML = html;
+
+            } catch(e) {
+                panel.innerHTML = '<p style="color:var(--danger)">Backend error.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
